@@ -1,0 +1,466 @@
+/* =========================================================
+   SMART UNIFIED INTERACTIVE DECK (FIXED DIMENSIONS)
+   ========================================================= */
+
+.smart-deck-wrapper {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 450px;
+    min-height: 450px;
+    max-height: 450px;
+    gap: 6px;
+    margin-bottom: 8px;
+    align-items: stretch;
+    justify-content: space-between;
+}
+
+/* الشريط الأفقي السفلي: زر تبديل الوجه الأمامي / الخلفي */
+.deck-bottom-bar {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 36px;
+    min-height: 36px;
+}
+
+/* المسرح الذكي المركزي ثابت الحجم */
+.smart-deck-stage {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.smart-deck-stage.stage-glow {
+    border-color: rgba(24, 255, 255, 0.45);
+    box-shadow: 0 0 15px rgba(24, 255, 255, 0.12), inset 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* شريط التنقل الذكي داخل الحاوية */
+.deck-header {
+    height: 46px;
+    min-height: 46px;
+    background: #1b1b1b;
+    border-bottom: 1px solid #2e2e2e;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+    gap: 3px;
+    z-index: 5;
+}
+
+.middle-header {
+    height: 46px;
+    min-height: 46px;
+    background: #1b1b1b;
+    border-bottom: 1px solid #2e2e2e;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+    gap: 3px;
+    z-index: 5;
+}
+
+.deck-crumb {
+    flex: 1;
+    height: 34px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: #888;
+    font-family: "Cairo", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 0 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: all 0.25s ease;
+}
+
+.deck-crumb.active {
+    background: rgba(24, 255, 255, 0.12);
+    border-color: rgba(24, 255, 255, 0.5);
+    color: #18ffff;
+}
+
+.deck-crumb.disabled-crumb {
+    opacity: 0.35;
+    pointer-events: none;
+}
+
+.deck-arrow {
+    font-size: 10px;
+    color: #555;
+    transition: opacity 0.25s ease;
+}
+
+.deck-arrow.hidden-arrow {
+    opacity: 0.2;
+}
+
+/* مسرح العرض الداخلي ثابت الأبعاد */
+.deck-viewport {
+    flex: 1;
+    position: relative;
+    width: 100%;
+    perspective: 1100px;
+    overflow: hidden;
+}
+
+/* لوحة اختيار المركبة الإجبارية داخل الحاوية */
+.deck-vehicle-panel {
+    width: 100%;
+    height: 100%;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    box-sizing: border-box;
+}
+
+.deck-vehicle-choices {
+    width: 100%;
+    height: 110px;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.vehicle-choice-btn {
+    flex-direction: column;
+    gap: 6px;
+    font-size: 15px;
+}
+
+.vehicle-choice-btn i {
+    font-size: 44px;
+}
+
+.vehicle-choice-btn span {
+    font-weight: 900;
+}
+
+/* لوحة إدخال رقم المركبة داخل الحاوية الرئيسية */
+.deck-input-panel {
+    width: 100%;
+    height: 100%;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+}
+
+.deck-input-panel.plate-num-with-colors {
+    padding: 8px 10px;
+    gap: 8px;
+    justify-content: space-between;
+}
+
+.deck-panel-hint {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #9ca3af;
+    text-align: center;
+}
+
+/* شريط ألوان أنواع اللوحات المدمجة داخل خطوة إدخال الرقم */
+.inline-plate-colors-bar {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid #2e2e2e;
+    border-radius: 10px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.inline-plates-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.inline-plates-label {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #cbd5e1;
+}
+
+.inline-plate-flip-btn {
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(24, 255, 255, 0.35);
+    background: rgba(24, 255, 255, 0.08);
+    color: #18ffff;
+    font-family: "Cairo", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.inline-plate-flip-btn:hover {
+    background: rgba(24, 255, 255, 0.16);
+}
+
+.inline-plates-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+    width: 100%;
+}
+
+.inline-plates-grid .color,
+.inline-plates-grid .color2 {
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    border-radius: 5px;
+    border-width: 2px;
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 1.1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.deck-next-btn {
+    width: 100%;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid rgba(24, 255, 255, 0.35);
+    background: rgba(24, 255, 255, 0.1);
+    color: #18ffff;
+    font-family: "Cairo", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.deck-next-btn:hover {
+    background: rgba(24, 255, 255, 0.18);
+}
+
+/* شريط زر الحفظ داخل الحاوية الرئيسية */
+.deck-save-bar {
+    padding: 6px 8px;
+    background: #1b1b1b;
+    border-top: 1px solid #2e2e2e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.deck-save-btn {
+    width: 100%;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid #18ffff;
+    background: linear-gradient(135deg, #18ffff 0%, #00bfa5 100%);
+    color: #111827;
+    font-family: "Cairo", sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 12px rgba(24, 255, 255, 0.2);
+}
+
+.deck-save-btn:disabled {
+    background: #2b2b2b;
+    border-color: #3a3a3a;
+    color: #6b7280;
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 0;
+}
+
+/* المشاهد المتبدلة داخل نفس المساحة */
+.deck-view {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-25px) scale(0.96);
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.deck-view.slide-from-right {
+    transform: translateX(25px) scale(0.96);
+}
+
+.deck-view.active-view {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0) scale(1);
+    z-index: 2;
+}
+
+/* البطاقات ذات الوجهين داخل المسرح */
+.flip-card-inner,
+.flip-card-inner2 {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.75s cubic-bezier(0.34, 1.35, 0.64, 1);
+    transform-style: preserve-3d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.flip-card-inner.flipped,
+.flip-card-inner2.flipped {
+    transform: rotateY(180deg);
+}
+
+.flip-card-front,
+.flip-card-back {
+    padding: 6px;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    justify-items: center;
+    gap: 5px;
+}
+
+/* شبكة اللوحات مصغرة لتتناسب مع وجه الحاوية */
+.plates-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+    padding: 8px !important;
+    gap: 6px !important;
+}
+
+.plates-grid .color,
+.plates-grid .color2 {
+    width: 100%;
+    height: 76px;
+    border-radius: 7px;
+    font-size: 11px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.plates-grid .color:active,
+.plates-grid .color2:active {
+    transform: scale(0.94);
+}
+
+.flip-card-back {
+    transform: rotateY(180deg);
+}
+
+/* أزرار التبديل الأفقية السفلية والمركبات */
+.flip-btn {
+    flex: 1;
+    border-radius: 10px;
+    border: 1px solid #353535;
+    padding: 0 12px;
+    color: #d4d4d8;
+    font-family: "Cairo", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: all 0.2s ease;
+}
+
+.flip-btn:hover:not(:disabled) {
+    background: #303030;
+    border-color: #18ffff;
+    color: #18ffff;
+}
+
+.flip-btn:disabled {
+    opacity: 0;
+    cursor: not-allowed;
+}
+
+.flip-btn i {
+    font-size: 12px;
+    transition: transform 0.4s ease;
+}
+
+.flip-btn.rotated i {
+    transform: rotate(180deg);
+}
+
+.flip-btn3 {
+    flex: 1;
+    border-radius: 10px;
+    border: 1px solid #353535;
+    padding: 0 10px;
+    color: #b0b3b8;
+    font-family: "Cairo", sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.flip-btn3:hover {
+    color: #fff;
+}
+
+.flip-btn3.active-btn {
+    background: rgba(24, 255, 255, 0.12);
+    color: #18ffff;
+    border-color: #18ffff;
+    box-shadow: 0 0 12px rgba(24, 255, 255, 0.18);
+}
