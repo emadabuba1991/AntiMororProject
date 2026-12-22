@@ -1,0 +1,136 @@
+/* tables.css - النسخة المعدلة */
+
+/* النتائج */
+table {
+    font-family: "Cairo";
+    color: lightgrey;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border: none;
+    box-shadow: 8px 8px 15px #202020,
+        -8px -8px 15px #2c2c2c;
+}
+
+th {
+    background: #414345;
+    color: lightgrey;
+    padding: 12px 14px;
+    text-align: center;
+    font-family: "Cairo";
+    border-bottom: 1px solid #313131;
+    font-size: 10px;
+    background: rgba(2, 6, 23, 0.45);
+}
+
+
+td {
+    color: white;
+    border-bottom: 1px solid #2c2c2c;
+    padding: 12px 14px;
+    background: #262626;
+    text-align: center;
+    font-family: "Cairo";
+    font-size: 11px;
+}
+
+.virt {
+    width: 100%;
+    height: 300px;
+    overflow-y: auto;
+    border-bottom: 2px solid #2c2c2c;
+    border-radius: 20px 20px 0 0;
+}
+thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+/* جعل الجدول يتناسب مع المساحة */
+.virt {
+    max-height: 210px;
+}
+
+td,
+th {
+    font-size: 13px;
+    padding: 4px 4px;
+}
+
+/* رسالة عند عدم وجود بيانات */
+.empty-message {
+    text-align: center;
+    color: #666;
+    padding: 30px 0;
+    font-size: 16px;
+}
+.delete-btn{
+    background:none;
+    border:none;
+    color:#333;
+    cursor:pointer;
+    font-size:18px;
+    transition:.2s;
+}
+
+.delete-btn:hover{
+
+    color:#ff1744;
+    transform:scale(1.2);
+
+}
+
+.stats-grid{
+    display:grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap:5px;
+    /* margin-bottom:8px; */
+}
+
+.stat-card{
+    /* background:#2b2d33; */
+    border-radius:12px;
+    text-align:center;
+    padding:8px 4px;
+    /* box-shadow:
+        4px 4px 8px #202020,
+        -4px -4px 8px #262626; */
+    -webkit-tap-highlight-color: transparent;
+}
+
+.stat-card span{
+    display:block;
+    font-family:"Cairo";
+    /* color:#18ffff; */
+    font-size:22px;
+    font-weight:bold;
+}
+
+.stat-card small{
+    /* color:#bbb; */
+    display:block;
+    font-size:14px;
+    line-height: 130%;
+}
+/* ===== FILTER ACTIVE STATE ===== */
+.stat-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.stat-card:hover {
+    transform: scale(1.02);
+    /* border-color: rgba(24, 255, 255, 0.3); */
+}
+
+/* .stat-card.active-filter {
+    border-color: #18ffff;
+    box-shadow: 0 0 20px rgba(24, 255, 255, 0.2);
+    background: #2a2d35;
+}
+
+.stat-card.active-filter span {
+    color: #18ffff;
+} */
