@@ -1,0 +1,376 @@
+/* =========================================================
+   REPORTS
+   ========================================================= */
+
+.server-page {
+    height: 422px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.server-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+}
+
+.server-title i,
+.export-report-btn {
+    color: #18ffff;
+}
+
+.export-report-btn {
+    border-color: rgba(24, 255, 255, 0.4);
+}
+
+.report-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+
+.report-stat {
+    background: #232529;
+    border: 1px solid #31353e;
+    border-radius: 10px;
+    padding: 6px;
+    text-align: center;
+}
+
+.report-stat-value {
+    display: block;
+    font-size: 18px;
+    font-weight: 900;
+}
+
+.report-stat-label {
+    color: #94a3b8;
+    font-size: 8px;
+    font-weight: 700;
+}
+
+.server-table {
+    flex: 1;
+    min-height: 0;
+    background: #212327;
+    border: 2px solid #33373e;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.server-table-header {
+    display: grid;
+    grid-template-columns: 2fr 3fr 3fr 1fr 1fr;
+    padding: 8px 14px;
+    background: #2b2d33;
+    border-bottom: 1px solid #3b3f49;
+    font-size: 10px;
+    font-weight: 800;
+    color: #cbd5e1;
+    text-align: center;
+}
+
+.server-list {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.server-row {
+    display: grid;
+    grid-template-columns: 2fr 3fr 3fr 1fr 1fr;
+    align-items: center;
+    padding: 8px 14px;
+    border-bottom: 1px solid #2d3138;
+    text-align: center;
+    font-size: 9px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.server-row.locked-row {
+    cursor: default;
+    opacity: 0.7;
+}
+
+.server-row.locked-row:hover {
+    background: transparent;
+}
+
+.server-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.server-act {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.server-plate-type {
+    display: block;
+    padding: 3px 4px;
+    border-radius: 5px;
+    background: #2d3138;
+    color: #e2e8f0;
+    border: 1px solid #3e434e;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.server-violation {
+    padding: 0 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #fff;
+    font-weight: 800;
+}
+
+.server-plate-wrapper {
+    padding: 0 4px;
+}
+
+.server-plate {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-between;
+    padding: 0;
+    border-radius: 5px;
+    border: 1px solid #313131;
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 800;
+    direction: rtl;
+}
+
+.server-plate-split {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    min-height: 22px;
+}
+
+.server-plate-main {
+    flex: 0 0 70%;
+    width: 70%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 4px;
+    font-size: 11px;
+    font-weight: 800;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.server-plate-prefix {
+    flex: 0 0 30%;
+    width: 30%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 4px;
+    font-size: 11px;
+    font-weight: 800;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-right: 1px solid black;
+}
+
+.server-plate-single {
+    flex: 1 1 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.delete-report-btn {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 14px;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+    line-height: 100%;
+}
+
+.delete-report-btn:hover:not(:disabled) {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+}
+
+.delete-report-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.3;
+}
+
+.edit-report-btn {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 14px;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+    line-height: 100%;
+}
+
+.edit-report-btn:hover:not(:disabled) {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+}
+
+.edit-report-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.3;
+}
+
+.time-remaining {
+    font-size: 10px;
+    font-weight: 700;
+    display: block;
+    min-height: 12px;
+    direction: ltr;
+    line-height: 140%;
+}
+
+.getting-time {
+    font-size: 12px;
+    font-weight: 700;
+    display: block;
+    min-height: 12px;
+    direction: ltr;
+    line-height: 140%;
+}
+
+.plate-private {
+    background: #1976d2;
+    color: #fff;
+}
+
+.plate-taxi,
+.plate-taxi-south {
+    background: #fbbf24;
+    color: #000;
+}
+
+.plate-transport,
+.plate-transport-south {
+    background: #dc2626;
+    color: #fff;
+}
+
+.plate-government {
+    background: #059669;
+    color: #fff;
+}
+
+.plate-temporary,
+.plate-temporary-south {
+    background: #9ca3af;
+    color: #000;
+}
+
+.plate-motorcycle {
+    background: #fff;
+    color: #000;
+}
+
+.plate-customs {
+    background: #78350f;
+    color: #fff;
+}
+
+.plate-default {
+    background: #33373e;
+    color: #fff;
+}
+
+.alert-para {
+    background: transparent;
+    border: 4px solid transparent;
+    color: white;
+    border-radius: 2px;
+    font-size: 12px;
+    animation: wink 1s ease infinite;
+    text-align: center;
+}
+
+@keyframes alertGlow {
+    from {
+        box-shadow:
+            0 0 1px red,
+            0 0 2px red,
+            0 0 3px red;
+    }
+    to {
+        box-shadow:
+            0 0 3px red,
+            0 0 4px red,
+            0 0 5px red,
+            0 0 6px red;
+    }
+}
+
+/* =========================================================
+   SWIPE ACTIONS FOR ROWS (RTL FIX)
+   ========================================================= */
+.server-row-container {
+    position: relative;
+    overflow: hidden;
+}
+
+.server-row {
+    position: relative;
+    z-index: 2;
+    background: #212327;
+    transition: transform 0.2s ease;
+    touch-action: pan-y;
+}
+
+.swipe-actions {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    z-index: 1;
+}
+
+.swipe-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.swipe-edit {
+    background: #3b82f6;
+}
+
+.swipe-delete {
+    background: #ef4444;
+}
