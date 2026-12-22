@@ -1,0 +1,87 @@
+/* css/fixes.css — يُحمَّل آخر ملف CSS. يصلح التعارضات دون تغيير الهوية البصرية */
+
+/* متغيرات ناقصة كانت تُستخدم دون تعريف */
+:root {
+  --green-light: #4ade80;
+  --bg-hover: var(--bg-surface-alt);
+  --accent-soft-strong: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* min-width:400px كان يكسر الشاشات الأصغر (media query لا تلغيه) */
+.container { min-width: 0; max-width: 400px; width: 100%; }
+body { min-height: 100vh; min-height: 100dvh; }
+
+/* user-select:none العام يمنع الكتابة في بعض متصفحات iOS */
+input, textarea, select { -webkit-user-select: text; user-select: text; }
+
+/* rgba(var(--accent-soft)) كان غير صالح؛ بديل صحيح */
+.theme-option.active {
+  background: var(--accent-soft);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+/* wink معرّفة مرتين (reports.css + themes.css) — النسخة المعتمدة هنا */
+@keyframes wink {
+  0%, 100% { border: 2px solid transparent; box-shadow: none; background: var(--bg-surface); }
+  50% { border-left: 2px solid #ef4444; border-right: 2px solid #ef4444; background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alert-para, .live-dot, .guide-highlight { animation: none; }
+  .deck-view, .flip-card-inner { transition: none; }
+}
+
+/* مقروئية الثيم الفاتح للعناصر المثبتة بألوان داكنة */
+[data-theme="light"] .server-row { border-bottom-color: var(--border-primary); }
+[data-theme="light"] .deck-crumb { color: var(--text-secondary); }
+
+/* وصولية: حلقة تركيز واضحة */
+button:focus-visible, .color:focus-visible, .key:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.color, .key { touch-action: manipulation; }
+
+/* عنصر محذوف الاستخدام: نخفيه بدل ترك كود ميت */
+.mid { display: none !important; }
+
+/* ======================================================
+   تمكين التمرير السلس للصفحات الجديدة ومنع قص المحتوى
+   ====================================================== */
+.page-section.active {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    max-height: 100dvh;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+#page-officer-subordinates,
+#page-officer-table,
+#page-officer-personnel-details,
+#page-admin-monitor,
+#page-admin-accounts,
+#page-admin-dispatch,
+#page-admin-details {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+}
+
+/* السماح للقوائم الطويلة داخل بطاقات الإدارة والضابط بالتمرير المستقل أيضاً */
+#officerOrderTargetsList,
+#registeredAccountsList,
+#adminFilteredResultsList {
+    max-height: 320px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+
+/* منع أي حاوية أب من إخفاء التمرير العمودي */
+.container {
+    overflow-x: hidden;
+    overflow-y: visible;
+}
+/* السماح لقائمة اقتراحات المستخدمين في الأوامر الإدارية بالظهور فوق البطاقات */
+#admOrderTargetDetailWrap {
+    position: relative;
+    overflow: visible;
+}
