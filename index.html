@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>نظام المخالفات والبلاغات — الميداني والضباط والإدارة</title>
+    <script src="js/core.js"></script>
+    <script src="js/app.js" defer></script>
+
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/forms.css">
+    <link rel="stylesheet" href="css/reports.css">
+    <link rel="stylesheet" href="css/themes.css">
+    <link rel="stylesheet" href="css/tables.css">
+    <link rel="stylesheet" href="css/fixes.css">
+</head>
+
+<body>
+    <div id="toast" class="toast hidden">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message"></span>
+    </div>
+
+    <div class="container">
+        <!-- =========================================================
+             1) بوابة تسجيل الدخول الموحدة + تحديد موقع الوردية الحالية
+             ========================================================= -->
+        <div class="page-section active" id="page-login">
+            <header class="page-top-header">
+                <div class="page-header-right">
+                    <div class="page-header-icon"><i class="fas fa-shield-alt"></i></div>
+                    <div class="page-header-titles">
+                        <h2 class="page-header-title">البوابة المرورية الموحدة</h2>
+                        <p class="page-header-sub">الإدارة العامة للمرور — الضباط والأفراد والميدان</p>
+                    </div>
+                </div>
+                <span class="page-header-tag">دخول</span>
+            </header>
+
+            <div class="login-screen-box">
+                <div class="login-hero">
+                    <div class="login-emblem">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div class="login-hero-text">
+                        <h3 class="login-heading">تسجيل الدخول برقم الحساب</h3>
+                        <p class="login-hint">توجيه تلقائي حسب الدور وتحديد الوردية الميدانية</p>
+                    </div>
+                </div>
+
+                <form id="loginForm" class="login-form" onsubmit="handleLoginSubmit(event)" novalidate>
+                    <div class="login-field-group">
+                        <label for="officerIdInput" class="login-label">
+                            <i class="fas fa-id-badge"></i>
+                            <span>رقم الحساب (6 أرقام)</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="officerIdInput"
+                            class="login-input"
+                            placeholder="مثال: 051316 | 011190 | 011201"
+                            inputmode="numeric"
+                            maxlength="6"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+
+                    <div class="login-field-group">
+                        <label for="officerPasswordInput" class="login-label">
+                            <i class="fas fa-lock"></i>
+                            <span>رمز المرور</span>
+                        </label>
+                        <div class="login-password-wrap">
+                            <input
+                                type="password"
+                                id="officerPasswordInput"
+                                class="login-input"
+                                placeholder="أدخل رمز المرور (1234)"
+                                autocomplete="current-password"
+                                required
+                            >
+                            <button
+                                type="button"
+                                class="login-eye-btn"
+                                id="togglePasswordBtn"
+                                onclick="toggleLoginPassword()"
+                                aria-label="إظهار أو إخفاء رمز المرور"
+                            >
+                                <i class="fas fa-eye" id="togglePasswordIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="loginShiftPickerBox" class="login-field-group hidden" style="background: rgba(255,255,255,0.03); padding: 10px; border-radius: 12px; border: 1px solid var(--border-color);">
+                        <div class="login-label" style="margin-bottom: 6px; color: var(--accent);">
+                            <i class="fas fa-map-marked-alt"></i>
+                            <span id="loginShiftOfficerBanner">تحديد موقع الوردية الحالية</span>
+                        </div>
+                        <p class="login-hint" id="loginShiftOriginHint" style="margin-bottom: 8px; font-size: 11px;"></p>
+
+                        <div style="display:grid; grid-template-columns:1fr; gap:8px;">
+                            <div>
+                                <label for="shiftGovSelect" class="login-label" style="font-size:11px;">المحافظة (الوردية)</label>
+                                <select id="shiftGovSelect" class="login-select" onchange="onShiftGovChange()"></select>
+                            </div>
+                            <div id="shiftDistrictWrap" class="hidden">
+                                <label for="shiftDistrictSelect" class="login-label" style="font-size:11px;">المديرية (الوردية)</label>
+                                <select id="shiftDistrictSelect" class="login-select" onchange="onShiftDistrictChange()"></select>
+                            </div>
+                            <div id="shiftSubAreaWrap" class="hidden">
+                                <label for="shiftSubAreaSelect" class="login-label" style="font-size:11px;">القسم / العزلة / الحارة (الوردية)</label>
+                                <select id="shiftSubAreaSelect" class="login-select"></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="login-row-split">
+                        <label class="login-remember-pill" style="flex:1; justify-content:center;">
+                            <input type="checkbox" id="rememberOfficerCheck" checked>
+                            <span>حفظ الجلسة على هذا الجهاز</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="login-submit-btn" id="loginSubmitBtn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span id="loginSubmitLabel">متابعة / تسجيل الدخول</span>
+                    </button>
+                </form>
+
+                <div class="login-footer-note">
+                    <i class="fas fa-lock"></i>
+                    <span>إدارة: 011201، 011202، 021102، 032402، 051102 | ضابط: 011190، 051190 | فرد: 051316، 011101</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             2) صفحات النظام الميداني (أفراد وضباط)
+             ========================================================= -->
+        <div class="page-section" id="page-add">
+            <div class="smart-deck-wrapper" id="smartDeckWrapper">
+                <div class="smart-deck-stage" id="smartDeckStage">
+                    <div class="deck-header">
+                        <button type="button" class="deck-crumb active" id="crumbEntryMode" onclick="switchDeckView('entryMode')">
+                            <span id="crumbEntryModeText">النوع</span>
+                        </button>
+                        <i class="fas fa-chevron-left deck-arrow"></i>
+                        <button type="button" class="deck-crumb" id="crumbVehicle" onclick="switchDeckView('vehicle')">
+                            <span id="crumbVehicleText">المركبة</span>
+                        </button>
+                        <i class="fas fa-chevron-left deck-arrow"></i>
+                        <button type="button" class="deck-crumb" id="crumbPlateNum" onclick="switchDeckView('plateNum')">
+                            <span id="crumbPlateNumText">الأرقام</span>
+                        </button>
+                        <i class="fas fa-chevron-left deck-arrow" id="deckArrowPlate"></i>
+                        <button type="button" class="deck-crumb" id="crumbPlate" onclick="switchDeckView('plates')">
+                            <span id="crumbPlateText">اللوحة</span>
+                        </button>
+                        <i class="fas fa-chevron-left deck-arrow" id="deckArrowViolation"></i>
+                        <button type="button" class="deck-crumb" id="crumbViolation" onclick="switchDeckView('violations')">
+                            <span id="crumbViolationText">المخالفة</span>
+                        </button>
+                        <i class="fas fa-chevron-left deck-arrow" id="deckArrowDesc" style="display: none;"></i>
+                        <button type="button" class="deck-crumb" id="crumbDesc" onclick="switchDeckView('reportDesc')" style="display: none;">
+                            <span id="crumbDescText">الوصف</span>
+                        </button>
+                    </div>
+
+                    <div class="deck-viewport">
+                        <div class="deck-view active-view" id="viewEntryMode">
+                            <div class="deck-vehicle-panel">
+                                <p class="deck-panel-hint">اختر طبيعة الإجراء الميداني للمتابعة</p>
+                                <div class="deck-vehicle-choices">
+                                    <button type="button" id="btnModeViolation" class="flip-btn3 vehicle-choice-btn" onclick="selectEntryMode('violation')">
+                                        <i class="fas fa-file-invoice"></i>
+                                        <span>مخالفة</span>
+                                    </button>
+                                    <button type="button" id="btnModeReport" class="flip-btn3 vehicle-choice-btn" onclick="selectEntryMode('report')">
+                                        <i class="fas fa-walkie-talkie"></i>
+                                        <span>بـلاغ</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="deck-view slide-from-right" id="viewVehicle">
+                            <div class="deck-vehicle-panel">
+                                <p class="deck-panel-hint" id="vehicleStepHint">اختر نوع المركبة للمتابعة</p>
+                                <div class="deck-vehicle-choices">
+                                    <button type="button" id="btnCars" class="flip-btn3 vehicle-choice-btn" onclick="selectVehicle('cars')">
+                                        <i class="fas fa-car"></i>
+                                        <span>سيارة</span>
+                                    </button>
+                                    <button type="button" id="btnBikes" class="flip-btn3 vehicle-choice-btn" onclick="selectVehicle('bikes')">
+                                        <i class="fas fa-motorcycle"></i>
+                                        <span>دراجة</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="deck-view slide-from-right" id="viewPlateNum">
+                            <div class="deck-input-panel">
+                                <p class="deck-panel-hint" id="plateNumHint">أدخل الفاصل ورقم السيارة ثم انتقل للخطوة التالية</p>
+
+                                <div class="input-field" id="carsInput">
+                                    <div class="float-group" id="floatGroup">
+                                        <input id="oneNumber" type="text" placeholder=" " inputmode="numeric" required>
+                                        <label for="oneNumber" class="float-label">فاصل</label>
+                                    </div>
+                                    <div class="float-group">
+                                        <input id="manyNumbers" type="text" inputmode="numeric" pattern="[0-9]*" placeholder=" " enterkeyhint="next" required>
+                                        <label for="manyNumbers" class="float-label">رقم اللوحة</label>
+                                    </div>
+                                </div>
+
+                                <div class="input-field" id="bikesInput" style="display: none;">
+                                    <div class="float-group">
+                                        <input id="bikeLetter" type="text" placeholder=" " required>
+                                        <label for="bikeLetter" class="float-label">الحرف</label>
+                                    </div>
+                                    <div class="float-group">
+                                        <input id="bikeNumbers" type="text" inputmode="numeric" pattern="[0-9]*" placeholder=" " enterkeyhint="next" required>
+                                        <label for="bikeNumbers" class="float-label">رقم الدراجة</label>
+                                    </div>
+                                </div>
+
+                                <button type="button" id="nextStepBtn" class="deck-next-btn" onclick="dismissKeyboardAndAdvance()">
+                                    <span id="nextStepLabel">متابعة إلى نوع اللوحة</span>
+                                    <i class="fas fa-arrow-left"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="deck-view slide-from-right" id="viewPlates">
+                            <div class="plates-single-panel">
+                                <div class="plates-section-block">
+                                    <div class="plates-section-title">اللوحات الأساسية</div>
+                                    <div class="plates-section-grid">
+                                        <div class="color white" data-type="مؤقت" title="مؤقت"></div>
+                                        <div class="color red" data-type="نقل" title="نقل"></div>
+                                        <div class="color yellow" data-type="أجرة" title="أجرة"></div>
+                                        <div class="color blue" data-type="خصوصي" title="خصوصي"></div>
+                                        <div class="color green" data-type="حكومي" title="حكومي"></div>
+                                        <div class="color white" data-type="إ.جمركي" title="إ.جمركي"></div>
+                                    </div>
+                                </div>
+
+                                <hr class="plates-divider">
+
+                                <div class="plates-section-block">
+                                    <div class="plates-section-title">اللوحات الجنوبية</div>
+                                    <div class="plates-section-grid south-grid">
+                                        <div class="color south-plate south-temp" data-type="مؤقت جنوب" title="مؤقت جنوب">
+                                            <span class="south-main"></span>
+                                            <span class="south-side"></span>
+                                        </div>
+                                        <div class="color south-plate south-transport" data-type="نقل جنوب" title="نقل جنوب">
+                                            <span class="south-main"></span>
+                                            <span class="south-side"></span>
+                                        </div>
+                                        <div class="color south-plate south-taxi" data-type="اجرة جنوب" title="اجرة جنوب">
+                                            <span class="south-main"></span>
+                                            <span class="south-side"></span>
+                                        </div>
+                                        <div class="color south-plate south-private" data-type="خصوصي جنوب" title="خصوصي جنوب">
+                                            <span class="south-main"></span>
+                                            <span class="south-side"></span>
+                                        </div>
+                                        <div class="color white" data-type="إ.جمركي" title="إ.جمركي"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="deck-view slide-from-right" id="viewViolations">
+                            <div class="flip-card-inner" id="cardInner">
+                                <div class="flip-card-front" id="codesFront"></div>
+                                <div class="flip-card-back" id="codesBack"></div>
+                            </div>
+                        </div>
+
+                        <div class="deck-view slide-from-right" id="viewReportDesc">
+                            <div class="deck-input-panel report-details-panel">
+                                <p class="deck-panel-hint">أدخل بيانات المركبة ووصف البلاغ ثم أكد الإرسال</p>
+
+                                <div class="report-vehicle-meta-grid">
+                                    <div class="report-meta-field">
+                                        <label for="reportVehicleNameInput" class="report-meta-label">اسم المركبة</label>
+                                        <input type="text" id="reportVehicleNameInput" class="report-meta-input" maxlength="35" placeholder="مثال: برادو">
+                                    </div>
+
+                                    <div class="report-meta-field">
+                                        <label for="reportVehicleColorSelect" class="report-meta-label">لون المركبة</label>
+                                        <select id="reportVehicleColorSelect" class="report-meta-select">
+                                            <option value="">اختر اللون</option>
+                                            <option value="أبيض">أبيض</option>
+                                            <option value="أسود">أسود</option>
+                                            <option value="فضي">فضي</option>
+                                            <option value="رمادي">رمادي</option>
+                                            <option value="أزرق">أزرق</option>
+                                            <option value="أحمر">أحمر</option>
+                                            <option value="أخضر">أخضر</option>
+                                            <option value="ذهبي">ذهبي</option>
+                                            <option value="بيج">بيج</option>
+                                            <option value="بني">بني</option>
+                                            <option value="كحلي">كحلي</option>
+                                            <option value="رصاصي">رصاصي</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="report-meta-field">
+                                        <label for="reportVehicleModelSelect" class="report-meta-label">الموديل</label>
+                                        <select id="reportVehicleModelSelect" class="report-meta-select">
+                                            <option value="">الموديل</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="report-desc-box">
+                                    <label for="reportDescriptionInput" class="report-meta-label">وصف البلاغ</label>
+                                    <textarea id="reportDescriptionInput" class="report-desc-textarea" rows="2" maxlength="220" placeholder="اكتب وصف البلاغ، اتجاه الحركة، أو موقع الحادث..."></textarea>
+                                    <span class="report-desc-counter" id="reportDescCounter">0 / 220</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="deck-save-bar">
+                        <button type="button" id="saveViolationBtn" class="deck-save-btn" onclick="saveData()" disabled>
+                            <i class="fas fa-check-circle"></i>
+                            <span id="saveViolationLabel">حفظ المخالفة</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="deck-bottom-bar">
+                    <button type="button" id="smartFlipBtn" class="flip-btn" onclick="handleSmartFlip()" title="تبديل الوجه الأمامي / الخلفي" disabled>
+                        <i class="fas fa-sync-alt"></i>
+                        <span id="smartFlipLabel">الوجه الخلفي</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== صفحة الكشف ===== -->
+        <div class="page-section" id="page-reports">
+            <header class="page-top-header">
+                <div class="page-header-right">
+                    <div class="page-header-icon"><i class="fas fa-file-alt"></i></div>
+                    <div class="page-header-titles">
+                        <h2 class="page-header-title">كشف المخالفات والتقارير</h2>
+                        <p class="page-header-sub">السجلات الخاصة بحسابك ونطاق مسؤوليتك</p>
+                    </div>
+                </div>
+                <span class="page-header-tag">تقارير</span>
+            </header>
+
+            <div class="report-stats" style="margin-bottom: 10px;">
+                <div class="report-stat"><span class="report-stat-value" id="totalViolations">0</span><span class="report-stat-label">الإجمالي</span></div>
+                <div class="report-stat"><span class="report-stat-value" id="carsCount">0</span><span class="report-stat-label">سيارات</span></div>
+                <div class="report-stat"><span class="report-stat-value" id="bikesCount">0</span><span class="report-stat-label">دراجات</span></div>
+                <div class="report-stat"><span class="report-stat-value" id="todayCount">0</span><span class="report-stat-label">اليوم</span></div>
+            </div>
+        </div>
+
+        <!-- ===== صفحة الملف الشخصي (ميداني / ضابط) ===== -->
+        <div class="page-section" id="page-profile">
+            <header class="page-top-header">
+                <div class="page-header-right">
+                    <div class="page-header-icon"><i class="fas fa-user-shield"></i></div>
+                    <div class="page-header-titles">
+                        <h2 class="page-header-title">الملف الشخصي والمظهر</h2>
+                        <p class="page-header-sub">بيانات الحساب والوردية وتخصيص الواجهة</p>
+                    </div>
+                </div>
+                <span class="page-header-tag" id="profileRoleTag">حساب</span>
+            </header>
+
+            <div class="profile-card">
+                <div class="profile-section-title">
+                    <i class="fas fa-id-card-alt"></i>
+                    <span>بيانات الوردية والجلسة</span>
+                </div>
+                <div class="officer-session-info">
+                    <div class="session-row"><span class="session-label">الاسم الرباعي:</span><span class="session-val" id="profileOfficerName">—</span></div>
+                    <div class="session-row"><span class="session-label">رقم الحساب:</span><span class="session-val ltr-val" id="profileOfficerId">—</span></div>
+                    <div class="session-row"><span class="session-label">الضابط المسؤول:</span><span class="session-val" id="profileOfficerSupervisor">—</span></div>
+                    <div class="session-row"><span class="session-label">القيد الأصلي:</span><span class="session-val" id="profileOfficerOrigin">—</span></div>
+                    <div class="session-row"><span class="session-label">الوردية الحالية:</span><span class="session-val" id="profileOfficerShift">—</span></div>
+                </div>
+                <button type="button" class="logout-profile-btn" onclick="logoutOfficer()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>تسجيل الخروج</span>
+                </button>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-section-title">
+                    <i class="fas fa-palette"></i>
+                    <span>مظهر التطبيق (الثيمات)</span>
+                </div>
+                <div class="theme-grid">
+                    <button type="button" class="theme-option active" data-theme-value="default" onclick="setTheme('default')">
+                        <div class="theme-info"><span class="theme-name">الافتراضي</span></div>
+                        <div class="theme-swatches"><span style="background:#262626;"></span><span style="background:#18ffff;"></span><i class="fas fa-check-circle theme-check"></i></div>
+                    </button>
+                    <button type="button" class="theme-option" data-theme-value="ocean" onclick="setTheme('ocean')">
+                        <div class="theme-info"><span class="theme-name">المحيط</span></div>
+                        <div class="theme-swatches"><span style="background:#12262e;"></span><span style="background:#76ffff;"></span><i class="fas fa-check-circle theme-check"></i></div>
+                    </button>
+                    <button type="button" class="theme-option" data-theme-value="midnight" onclick="setTheme('midnight')">
+                        <div class="theme-info"><span class="theme-name">الليلي الملكي</span></div>
+                        <div class="theme-swatches"><span style="background:#0f172a;"></span><span style="background:#38bdf8;"></span><i class="fas fa-check-circle theme-check"></i></div>
+                    </button>
+                    <button type="button" class="theme-option" data-theme-value="emerald" onclick="setTheme('emerald')">
+                        <div class="theme-info"><span class="theme-name">الزمردي</span></div>
+                        <div class="theme-swatches"><span style="background:#0c1a14;"></span><span style="background:#34d399;"></span><i class="fas fa-check-circle theme-check"></i></div>
+                    </button>
+                    <button type="button" class="theme-option" data-theme-value="amber" onclick="setTheme('amber')">
+                        <div class="theme-info"><span class="theme-name">الكهرمان</span></div>
+                        <div class="theme-swatches"><span style="background:#181411;"></span><span style="background:#fbbf24;"></span><i class="fas fa-check-circle theme-check"></i></div>
+                    </button>
+                    <button type="button" class="theme-option" data-theme-value="light" onclick="setTheme('light')">
+                        <div class="theme-info"><span class="theme-name">النهاري الفاتح</span></div>
+                        <div class="theme-swatches"><span style="background:#f1f5f9;"></span><span style="background:#0284c7;"></span><i class="fas fa-check-circle theme-check"></i></div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- صفحة مستقلة لجدول الأفراد التابعين للضابط -->
+        <div class="page-section" id="page-officer-table">
+            <header class="page-top-header">
+                <div class="page-header-right">
+                    <div class="page-header-icon"><i class="fas fa-table"></i></div>
+                    <div class="page-header-titles">
+                        <h2 class="page-header-title">جدول الأفراد التابعين</h2>
+                        <p class="page-header-sub">اضغط على أي فرد لعرض حركته ووردياته ومخالفاته وبلاغاته</p>
+                    </div>
+                </div>
+                <button type="button" class="page-header-action" onclick="renderOfficerPersonnelTable()">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>تحديث</span>
+                </button>
+            </header>
+
+            <div id="officerStandaloneTableBox" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <!-- صفحة تفاصيل الفرد التابع للضابط -->
+        <div class="page-section" id="page-officer-personnel-details">
+            <header class="page-top-header">
+                <div class="page-header-right">
+                    <div class="page-header-icon"><i class="fas fa-id-badge"></i></div>
+                    <div class="page-header-titles">
+                        <h2 class="page-header-title">ملف الفرد وتفاصيله</h2>
+                        <p class="page-header-sub">الحركة اليومية، الورديات، المخالفات، والبلاغات</p>
+                    </div>
+                </div>
+                <button type="button" class="page-header-action" onclick="navigateTo('officer-table')">
+                    <i class="fas fa-arrow-right"></i><span>رجوع</span>
+                </button>
+            </header>
+
+            <div class="violation-detail-card">
+                <div class="detail-hero-banner">
+                    <div class="detail-plate-box">
+                        <span class="detail-mini-label">رقم الفرد</span>
+                        <strong class="detail-plate-value ltr-val" id="subDetailId">—</strong>
+                    </div>
+                    <div class="detail-status-box">
+                        <span class="detail-status-pill" id="subDetailLiveStatus">—</span>
+                    </div>
+                </div>
+
+                <div class="detail-grid" id="subDetailGrid"></div>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-section-title"><i class="fas fa-clock"></i><span>سجل الورديات</span></div>
+                <div id="subDetailShiftsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-section-title"><i class="fas fa-file-invoice"></i><span>مخالفات الفرد</span></div>
+                <div id="subDetailViolationsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-section-title"><i class="fas fa-bullhorn"></i><span>بلاغات الفرد</span></div>
+                <div id="subDetailReportsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+        </div>
+
+        <!-- ===== صفحة التحكم والأوامر الواردة ===== -->
+        <div class="page-section" id="page-dashboard">
+            <div class="hq-commands-container" id="hqCommandsContainer">
+                <div class="hq-header">
+                    <div class="hq-title-group">
+                        <div class="hq-badge-icon"><i class="fas fa-broadcast-tower"></i></div>
+                        <div>
+                            <h3 class="hq-title">أوامر وتعاميم المرور</h3>
+                            <span class="hq-subtitle"><span class="live-dot"></span> وردية: <strong id="dashboardSectorBadge">—</strong></span>
+                        </div>
+                    </div>
+                    <div class="hq-header-actions">
+                        <span class="hq-counter" id="hqPendingCount">0 جديد</span>
+                        <button type="button" class="hq-sim-btn" onclick="refreshOfficerCommands()" title="تحديث الأوامر">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="hq-filter-tabs">
+                    <button type="button" class="hq-tab active" data-cmd-filter="all" onclick="filterHqCommands('all')">الكل</button>
+                    <button type="button" class="hq-tab" data-cmd-filter="pending" onclick="filterHqCommands('pending')">قيد التنفيذ</button>
+                    <button type="button" class="hq-tab" data-cmd-filter="completed" onclick="filterHqCommands('completed')">المنفذة</button>
+                </div>
+
+                <div class="hq-commands-list" id="hqCommandsList"></div>
+            </div>
+        </div>
+
+        <!-- ===== صفحة السيرفر ===== -->
+        <div class="page-section" id="page-server">
+            <header class="page-top-header">
+                <div class="page-header-right">
+                    <div class="page-header-icon"><i class="fas fa-server"></i></div>
+                    <div class="page-header-titles">
+                        <h2 class="page-header-title">سجل السيرفر المباشر</h2>
+                        <p class="page-header-sub">المخالفات والبلاغات ضمن نطاق صلاحيتك</p>
+                    </div>
+                </div>
+                <button type="button" class="page-header-action" onclick="refreshServerCategories()" title="تحديث السجل">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>تحديث</span>
+                </button>
+            </header>
+
+            <div class="server-category-switcher" role="tablist">
+                <button type="button" class="server-category-btn active" id="btnServerViolations" onclick="switchServerCategory('violations')">
+                    <i class="fas fa-file-invoice"></i>
+                    <span>مخالفات</span>
+                    <span class="server-cat-count" id="serverViolationsCount">0</span>
+                </button>
+                <button type="button" class="server-category-btn" id="btnServerReports" onclick="switchServerCategory('reports')">
+                    <i class="fas fa-bullhorn"></i>
+                    <span>بلاغات</span>
+                    <span class="server-cat-count" id="serverReportsCount">0</span>
+                </button>
+            </div>
+
+            <div class="server-category-view active" id="serverCategoryViolations">
+                <div class="server-page">
+                    <div class="server-table">
+                        <div class="server-category-table-banner">
+                            <div class="server-cat-banner-title"><i class="fas fa-file-invoice"></i><span>سجل المخالفات</span></div>
+                            <span class="server-cat-banner-badge" id="violationsBannerCount">0 مخالفة</span>
+                        </div>
+                        <div class="server-table-header">
+                            <span>نوع اللوحة</span><span>المخالفة</span><span>رقم اللوحة</span>
+                            <span id="removeLeb"><i class="fa fa-refresh fa-spin fa-lg"></i></span><span>الوقت</span>
+                        </div>
+                        <div class="server-list" id="result"></div>
+                    </div>
+                    <div>
+                        <div class="alert-para" id="alertPara"><p>اضغط على المخالفة لعرض الرقم المرجعي والتفاصيل</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="server-category-view" id="serverCategoryReports">
+                <div class="server-page">
+                    <div class="server-table reports-sent-table">
+                        <div class="server-category-table-banner">
+                            <div class="server-cat-banner-title"><i class="fas fa-bullhorn"></i><span>سجل البلاغات</span></div>
+                            <span class="server-cat-banner-badge" id="sentReportsCount">0 بلاغ</span>
+                        </div>
+                        <div class="server-table-header">
+                            <span>نوع اللوحة</span><span>البلاغ</span><span>رقم اللوحة</span><span>إجراء</span><span>الوقت</span>
+                        </div>
+                        <div class="server-list" id="sentReportsList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== صفحة الضابط: إنشاء أفراد ضمن منطقته + توجيه الأوامر ===== -->
+        <div class="page-section" id="page-officer-subordinates">
+            <header class="page-top-header">
+                <div class="page-header-right">
+                    <div class="page-header-icon"><i class="fas fa-users-cog"></i></div>
+                    <div class="page-header-titles">
+                        <h2 class="page-header-title">إدارة الأفراد والورديات</h2>
+                        <p class="page-header-sub" id="officerRegionBadge">منطقة الضابط: —</p>
+                    </div>
+                </div>
+                <span class="page-header-tag" id="officerSubsCountBadge">0 فرد</span>
+            </header>
+
+            <div class="profile-card">
+                <div class="profile-section-title">
+                    <i class="fas fa-user-plus"></i>
+                    <span>إنشاء حساب فرد ضمن منطقتك فقط</span>
+                </div>
+                <form id="officerCreateSubForm" onsubmit="handleOfficerCreateSubordinate(event)" style="display:flex; flex-direction:column; gap:8px;">
+                    <input type="text" id="subFullNameInput" class="login-input" placeholder="الاسم الرباعي للفرد" required>
+                    <div id="subScopedAreaSelectors" style="display:grid; grid-template-columns:1fr; gap:8px;"></div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <span style="font-size:11px; color:var(--text-muted);">الرقم المولّد: <strong id="subGeneratedCodePreview" class="ltr-val" style="color:var(--accent);">—</strong></span>
+                        <input type="text" id="subPasswordInput" class="login-input" value="1234" style="width:110px; text-align:center;" placeholder="رمز المرور" required>
+                    </div>
+                    <button type="submit" class="login-submit-btn">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>إضافة فرد لمنطقتي</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-section-title">
+                    <i class="fas fa-bullhorn"></i>
+                    <span>توجيه أمر وتوزيع الأفراد</span>
+                </div>
+                <form id="officerDispatchForm" onsubmit="handleOfficerDispatchOrder(event)" style="display:flex; flex-direction:column; gap:8px;">
+                    <input type="text" id="offOrderTitleInput" class="login-input" placeholder="عنوان الأمر أو التكليف" required>
+                    <textarea id="offOrderBodyInput" class="report-desc-textarea" rows="2" placeholder="تفاصيل الأمر أو توزيع المهام..." required></textarea>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:11px; color:var(--text-muted);">اختر فرداً أو عدة أفراد:</span>
+                        <button type="button" class="hq-tab" onclick="toggleOfficerSubCheckboxes(true)">تحديد الكل</button>
+                    </div>
+                    <div id="officerOrderTargetsList" style="display:flex; flex-direction:column; gap:5px;"></div>
+                    <button type="submit" class="login-submit-btn">
+                        <i class="fas fa-paper-plane"></i>
+                        <span>إرسال الأمر للمحددين</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ===== صفحة تفاصيل المخالفة ===== -->
+        <div class="page-section" id="page-violation-details">
+            <header class="page-top-header">
+                <div class="page-header-right">
+                    <div class="page-header-icon"><i class="fas fa-clipboard-list"></i></div>
+                    <div class="page-header-titles">
+                        <h2 class="page-header-title">تفاصيل المخالفة</h2>
+                        <p class="page-header-sub">البيانات الكاملة والرقم المرجعي للمخالفة</p>
+                    </div>
+                </div>
+                <button type="button" class="page-header-action" onclick="closeViolationDetails()">
+                    <i class="fas fa-arrow-right"></i><span>رجوع</span>
+                </button>
+            </header>
+
+            <div class="violation-detail-card">
+                <div class="detail-hero-banner">
+                    <div class="detail-plate-box">
+                        <span class="detail-mini-label">رقم اللوحة</span>
+                        <strong class="detail-plate-value" id="detailPlate">—</strong>
+                    </div>
+                    <div class="detail-status-box">
+                        <span class="detail-status-pill" id="detailWindowStatus">—</span>
+                    </div>
+                </div>
+
+                <div class="detail-grid">
+                    <div class="detail-item detail-item-full"><span class="detail-label"><i class="fas fa-barcode"></i> الرقم المرجعي</span><span class="detail-value ltr-val" id="detailRefCode">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="fas fa-exclamation-triangle"></i> نوع المخالفة</span><span class="detail-value" id="detailViolationType">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="fas fa-id-card"></i> نوع اللوحة</span><span class="detail-value" id="detailPlateType">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="fas fa-car"></i> نوع المركبة</span><span class="detail-value" id="detailVehicle">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="fas fa-map-pin"></i> وصف المركبة / الفاصل</span><span class="detail-value" id="detailVehicleDesc">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="fas fa-user-check"></i> مُسجّل المخالفة</span><span class="detail-value" id="detailCreatedBy">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="fas fa-map-marker-alt"></i> موقع الوردية</span><span class="detail-value" id="detailShiftLoc">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="far fa-clock"></i> الوقت</span><span class="detail-value ltr-val" id="detailTime">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="far fa-calendar-alt"></i> التاريخ</span><span class="detail-value" id="detailDate">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="fas fa-hourglass-half"></i> مهلة التعديل</span><span class="detail-value ltr-val" id="detailRemaining">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="fas fa-fingerprint"></i> رقم السجل</span><span class="detail-value detail-id-val" id="detailId">—</span></div>
+                </div>
+
+                <div class="detail-actions-bar" id="detailActionsBar">
+                    <button type="button" class="detail-btn edit" id="detailEditBtn"><i class="fas fa-edit"></i><span>تعديل</span></button>
+                    <button type="button" class="detail-btn delete" id="detailDeleteBtn"><i class="fas fa-trash"></i><span>حذف</span></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== صفحة تفاصيل البلاغ ===== -->
+        <div class="page-section" id="page-report-details">
+            <header class="page-top-header">
+                <div class="page-header-right">
+                    <div class="page-header-icon"><i class="fas fa-bullhorn"></i></div>
+                    <div class="page-header-titles">
+                        <h2 class="page-header-title">تفاصيل البلاغ</h2>
+                        <p class="page-header-sub">البيانات الكاملة والرقم المرجعي للبلاغ</p>
+                    </div>
+                </div>
+                <button type="button" class="page-header-action" onclick="closeReportDetails()">
+                    <i class="fas fa-arrow-right"></i><span>رجوع</span>
+                </button>
+            </header>
+
+            <div class="violation-detail-card">
+                <div class="detail-hero-banner">
+                    <div class="detail-plate-box">
+                        <span class="detail-mini-label">رقم اللوحة</span>
+                        <strong class="detail-plate-value" id="reportDetailPlate">—</strong>
+                    </div>
+                    <div class="detail-status-box">
+                        <span class="detail-status-pill" id="reportDetailCodePill">—</span>
+                    </div>
+                </div>
+
+                <div class="detail-grid">
+                    <div class="detail-item detail-item-full"><span class="detail-label"><i class="fas fa-barcode"></i> الرقم المرجعي</span><span class="detail-value ltr-val" id="reportDetailRefCode">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="fas fa-bullhorn"></i> نوع البلاغ</span><span class="detail-value" id="reportDetailCode">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="fas fa-id-card"></i> نوع اللوحة</span><span class="detail-value" id="reportDetailPlateType">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="fas fa-car"></i> اسم المركبة</span><span class="detail-value" id="reportDetailVehicleName">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="fas fa-palette"></i> لون المركبة</span><span class="detail-value" id="reportDetailVehicleColor">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="fas fa-calendar-check"></i> موديل المركبة</span><span class="detail-value" id="reportDetailVehicleModel">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="fas fa-car-side"></i> فئة المركبة</span><span class="detail-value" id="reportDetailVehicleCategory">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="fas fa-user-check"></i> مُرسِل البلاغ</span><span class="detail-value" id="reportDetailCreatedBy">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="fas fa-map-marker-alt"></i> موقع الوردية</span><span class="detail-value" id="reportDetailShiftLoc">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="far fa-clock"></i> الوقت</span><span class="detail-value ltr-val" id="reportDetailTime">—</span></div>
+                    <div class="detail-item"><span class="detail-label"><i class="far fa-calendar-alt"></i> التاريخ</span><span class="detail-value" id="reportDetailDate">—</span></div>
+                    <div class="detail-item detail-item-full"><span class="detail-label"><i class="fas fa-align-right"></i> وصف البلاغ</span><span class="detail-value detail-multiline-val" id="reportDetailDescription">—</span></div>
+                    <div class="detail-item detail-item-full"><span class="detail-label"><i class="fas fa-fingerprint"></i> رقم السجل</span><span class="detail-value detail-id-val" id="reportDetailId">—</span></div>
+                </div>
+
+                <div class="detail-actions-bar">
+                    <button type="button" class="detail-btn delete" id="reportDetailDeleteBtn"><i class="fas fa-trash"></i><span>حذف البلاغ</span></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             3) صفحات الإدارة العامة للمرور
+             ========================================================= -->
+        <div class="page-section" id="page-admin-accounts">
+            <header class="page-top-header">
+                <div class="page-header-right">
+                    <div class="page-header-icon"><i class="fas fa-user-plus"></i></div>
+                    <div class="page-header-titles">
+                        <h2 class="page-header-title">إدارة الحسابات والتعيين</h2>
+                        <p class="page-header-sub">إنشاء وتفعيل وتعطيل وتعديل حسابات الضباط والأفراد</p>
+                    </div>
+                </div>
+                <span class="page-header-tag" id="accountsTotalBadge">0 حساب</span>
+            </header>
+
+            <div class="profile-card">
+                <div class="profile-section-title"><i class="fas fa-id-card"></i><span>إنشاء حساب جديد (6 أرقام)</span></div>
+                <form id="createAccountForm" onsubmit="handleCreateAccountSubmit(event)" style="display:flex; flex-direction:column; gap:10px;">
+                    <div class="login-field-group">
+                        <label for="accFullNameInput" class="login-label">الاسم الرباعي</label>
+                        <input type="text" id="accFullNameInput" class="login-input" placeholder="أدخل الاسم الرباعي كاملاً" required>
+                    </div>
+                    <div class="login-field-group">
+                        <label for="accSupervisorInput" class="login-label">اسم الضابط المباشر / المسؤول</label>
+                        <input type="text" id="accSupervisorInput" class="login-input" placeholder="مثال: الرائد / عادل منصور" required>
+                    </div>
+                    <div class="login-row-split">
+                        <div class="login-field-group login-sector-col">
+                            <label for="accRoleSelect" class="login-label">نوع الحساب</label>
+                            <select id="accRoleSelect" class="login-select">
+                                <option value="field">فرد ميداني</option>
+                                <option value="officer">ضابط مسؤول</option>
+                                <option value="admin">الإدارة العامة</option>
+                            </select>
+                        </div>
+                        <div class="login-field-group login-sector-col">
+                            <label for="accPasswordInput" class="login-label">رمز المرور</label>
+                            <input type="text" id="accPasswordInput" class="login-input" value="1234" minlength="4" required>
+                        </div>
+                    </div>
+                    <div class="login-field-group">
+                        <label for="accGovSelect" class="login-label">المحافظة</label>
+                        <select id="accGovSelect" class="login-select" onchange="onCreateAccGovChange()"><option value="">اختر المحافظة</option></select>
+                    </div>
+                    <div class="login-field-group hidden" id="accDistrictGroup">
+                        <label for="accDistrictSelect" class="login-label">المديرية</label>
+                        <select id="accDistrictSelect" class="login-select" onchange="onCreateAccDistrictChange()"><option value="">اختر المديرية</option></select>
+                    </div>
+                    <div class="login-field-group hidden" id="accSubAreaGroup">
+                        <label for="accSubAreaSelect" class="login-label">القسم / العزلة / الحارة</label>
+                        <select id="accSubAreaSelect" class="login-select" onchange="refreshGeneratedAccountPreview()"><option value="">اختر القسم / العزلة / الحارة</option></select>
+                    </div>
+                    <div id="generatedAccountPreviewBox" class="hidden" style="background: rgba(255,255,255,0.04); padding: 10px; border-radius: 10px; border: 1px solid var(--border-color);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                            <span style="font-size:12px; color:var(--text-muted);">رقم الحساب المولّد (6 أرقام):</span>
+                            <strong id="generatedAccountCodeText" class="ltr-val" style="font-size:16px; color:var(--accent);">—</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                            <label for="accSeqInput" style="font-size:11px; color:var(--text-muted);">الرقم التسلسلي (01-99):</label>
+                            <input type="text" id="accSeqInput" class="login-input" inputmode="numeric" maxlength="2" style="width:72px; text-align:center; padding:6px;" oninput="refreshGeneratedAccountPreview()">
+                        </div>
+                    </div>
+                    <button type="submit" class="login-submit-btn"><i class="fas fa-user-check"></i><span>حفظ وإنشاء الحساب</span></button>
+                </form>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-section-title"><i class="fas fa-users"></i><span>الحسابات المسجلة (تفعيل / تعطيل / تعديل)</span></div>
+                <div id="registeredAccountsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+        </div>
+
+        <div class="page-section" id="page-admin-monitor">
+            <header class="page-top-header">
+                <div class="page-header-right">
+                    <div class="page-header-icon"><i class="fas fa-radar"></i></div>
+                    <div class="page-header-titles">
+                        <h2 class="page-header-title">المراقبة المباشرة والبحث الشامل</h2>
+                        <p class="page-header-sub">إحصائيات حية، مراقبة مستخدم، فلتر متشعب، وتعديل</p>
+                    </div>
+                </div>
+                <button type="button" class="page-header-action" onclick="renderAdminMonitorCenter()"><i class="fas fa-sync-alt"></i><span>تحديث</span></button>
+            </header>
+
+            <div class="report-stats" style="margin-bottom:10px;">
+                <div class="report-stat"><span class="report-stat-value" id="admLiveViolations">0</span><span class="report-stat-label">مخالفات</span></div>
+                <div class="report-stat"><span class="report-stat-value" id="admLiveReports">0</span><span class="report-stat-label">بلاغات</span></div>
+                <div class="report-stat"><span class="report-stat-value" id="admLiveActiveUsers">0</span><span class="report-stat-label">نشط الآن</span></div>
+                <div class="report-stat"><span class="report-stat-value" id="admLiveCommands">0</span><span class="report-stat-label">الأوامر</span></div>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-section-title"><i class="fas fa-crosshairs"></i><span>مراقبة مباشرة لمستخدم محدد</span></div>
+                <select id="adminWatchUserSelect" class="login-select" onchange="renderWatchedUserCard()"></select>
+                <div id="adminWatchedUserCard" style="margin-top:8px;"></div>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-section-title"><i class="fas fa-filter"></i><span>فلتر البحث المتشعب لجميع المناطق والضباط والأفراد</span></div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+                    <input type="text" id="admFilterQuery" class="login-input" placeholder="لوحة / رقم مرجعي / اسم / رقم" oninput="renderAdminMonitorCenter()">
+                    <select id="admFilterGov" class="login-select" onchange="renderAdminMonitorCenter()"><option value="">كل المحافظات</option></select>
+                    <select id="admFilterRole" class="login-select" onchange="renderAdminMonitorCenter()">
+                        <option value="">كل الأدوار</option>
+                        <option value="officer">الضباط</option>
+                        <option value="field">الأفراد</option>
+                        <option value="admin">الإدارة</option>
+                    </select>
+                    <select id="admFilterKind" class="login-select" onchange="renderAdminMonitorCenter()">
+                        <option value="all">كل العمليات</option>
+                        <option value="violation">المخالفات</option>
+                        <option value="report">البلاغات</option>
+                        <option value="shift">سجل الورديات</option>
+                    </select>
+                </div>
+                <div id="adminFilteredResultsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+        </div>
+
+        <div class="page-section" id="page-admin-inbox">
+            <header class="page-top-header">
+                <div class="page-header-right">
+                    <div class="page-header-icon"><i class="fas fa-bullhorn"></i></div>
+                    <div class="page-header-titles">
+                        <h2 class="page-header-title">البلاغات والمخالفات الواردة</h2>
+                        <p class="page-header-sub">الموافقة وتحديد القطاعات والتعديل</p>
+                    </div>
+                </div>
+                <button type="button" class="page-header-action" onclick="refreshAdminInbox()"><i class="fas fa-sync-alt"></i><span>تحديث</span></button>
+            </header>
+
+            <div class="profile-card" style="margin-bottom:10px; padding:10px;">
+                <div style="position:relative; display:flex; align-items:center; gap:8px;">
+                    <i class="fas fa-search" style="color:var(--accent);"></i>
+                    <input
+                        type="text"
+                        id="adminInboxSearchInput"
+                        class="login-input"
+                        placeholder="ابحث برقم اللوحة، نوع البلاغ، المرجع، المرسل، أو الوصف..."
+                        oninput="renderAdminInbox()"
+                    >
+                </div>
+            </div>
+
+            <div class="server-category-switcher" role="tablist">
+                <button type="button" class="server-category-btn active" id="tabInboxReports" onclick="switchInboxTab('reports')">
+                    <i class="fas fa-bullhorn"></i><span>البلاغات</span><span class="server-cat-count" id="adminReportsCount">0</span>
+                </button>
+                <button type="button" class="server-category-btn" id="tabInboxViolations" onclick="switchInboxTab('violations')">
+                    <i class="fas fa-file-invoice"></i><span>المخالفات</span><span class="server-cat-count" id="adminViolationsCount">0</span>
+                </button>
+            </div>
+
+            <div class="server-category-view active" id="viewInboxReports">
+                <div class="server-page">
+                    <div class="server-table reports-sent-table">
+                        <div class="server-category-table-banner">
+                            <div class="server-cat-banner-title"><i class="fas fa-bullhorn"></i><span>البلاغات المرسلة من الميدان</span></div>
+                            <span class="server-cat-banner-badge" id="reportsApprovedBadge">0 معمّم</span>
+                        </div>
+                        <div class="server-table-header"><span>اللوحة</span><span>البلاغ</span><span>الرقم</span><span>موافقة</span><span>الوقت</span></div>
+                        <div class="server-list" id="adminReportsList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="server-category-view" id="viewInboxViolations">
+                <div class="server-page">
+                    <div class="server-table">
+                        <div class="server-category-table-banner">
+                            <div class="server-cat-banner-title"><i class="fas fa-file-invoice"></i><span>سجل المخالفات الميدانية</span></div>
+                            <span class="server-cat-banner-badge" id="violationsTotalBadge">0 مخالفة</span>
+                        </div>
+                        <div class="server-table-header"><span>اللوحة</span><span>المخالفة</span><span>الرقم</span><span>الحالة</span><span>الوقت</span></div>
+                        <div class="server-list" id="adminViolationsList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-section" id="page-admin-dispatch">
+            <header class="page-top-header">
+                <div class="page-header-right">
+                    <div class="page-header-icon"><i class="fas fa-broadcast-tower"></i></div>
+                    <div class="page-header-titles">
+                        <h2 class="page-header-title">إصدار الأوامر والتعاميم</h2>
+                        <p class="page-header-sub">توجيه أوامر لأي قسم أو قطاع أو منطقة أو ضابط أو فرد</p>
+                    </div>
+                </div>
+                <span class="page-header-tag" id="dispatchActiveBadge">0 أمر</span>
+            </header>
+
+            <div class="profile-card">
+                <div class="profile-section-title"><i class="fas fa-paper-plane"></i><span>إصدار أمر مباشر مخصص</span></div>
+                <form id="adminCustomOrderForm" onsubmit="handleAdminCustomOrderSubmit(event)" style="display:flex; flex-direction:column; gap:8px;">
+                    <input type="text" id="admOrderTitleInput" class="login-input" placeholder="عنوان الأمر أو التوجيه" required>
+                    <textarea id="admOrderBodyInput" class="report-desc-textarea" rows="2" placeholder="نص الأمر والتفاصيل..." required></textarea>
+                    <select id="admOrderTargetType" class="login-select" onchange="onAdminOrderTargetTypeChange()">
+                        <option value="all">جميع الأقسام والمناطق</option>
+                        <option value="sector">قطاع / محافظة محددة</option>
+                        <option value="user">ضابط أو فرد محدد</option>
+                    </select>
+                    <div id="admOrderTargetDetailWrap" class="hidden"></div>
+                    <button type="submit" class="login-submit-btn"><i class="fas fa-broadcast-tower"></i><span>إصدار وتعميم الأمر</span></button>
+                </form>
+            </div>
+
+            <div class="hq-commands-container" style="max-height: none; min-height: 220px;">
+                <div class="hq-filter-tabs">
+                    <button type="button" class="hq-tab active" data-dispatch-filter="all" onclick="setDispatchFilter('all')">الكل</button>
+                    <button type="button" class="hq-tab" data-dispatch-filter="pending" onclick="setDispatchFilter('pending')">قيد التنفيذ</button>
+                    <button type="button" class="hq-tab" data-dispatch-filter="completed" onclick="setDispatchFilter('completed')">المنفذة</button>
+                </div>
+                <div class="hq-commands-list" id="adminCommandsList"></div>
+            </div>
+        </div>
+
+        <div class="page-section" id="page-admin-details">
+            <header class="page-top-header">
+                <div class="page-header-right">
+                    <div class="page-header-icon"><i class="fas fa-clipboard-check"></i></div>
+                    <div class="page-header-titles">
+                        <h2 class="page-header-title" id="adminDetailHeaderTitle">تفاصيل السجل</h2>
+                        <p class="page-header-sub">الرقم المرجعي والموافقة والتعديل</p>
+                    </div>
+                </div>
+                <button type="button" class="page-header-action" onclick="navigateTo('admin-inbox')"><i class="fas fa-arrow-right"></i><span>رجوع</span></button>
+            </header>
+            <div class="violation-detail-card">
+                <div class="detail-hero-banner">
+                    <div class="detail-plate-box"><span class="detail-mini-label">رقم اللوحة</span><strong class="detail-plate-value" id="admDetailPlate">—</strong></div>
+                    <div class="detail-status-box"><span class="detail-status-pill" id="admDetailStatus">—</span></div>
+                </div>
+                <div class="detail-grid" id="admDetailGrid"></div>
+                <div class="detail-actions-bar" id="admDetailActions"></div>
+                <div id="adminReportEditPanel" class="profile-card hidden" style="margin-top:12px; border:1px solid var(--accent);"></div>
+            </div>
+        </div>
+
+        <div class="page-section" id="page-admin-profile">
+            <header class="page-top-header">
+                <div class="page-header-right">
+                    <div class="page-header-icon"><i class="fas fa-building-shield"></i></div>
+                    <div class="page-header-titles">
+                        <h2 class="page-header-title">حساب الإدارة والمظهر</h2>
+                        <p class="page-header-sub">بيانات الحساب الإداري وتخصيص الواجهة</p>
+                    </div>
+                </div>
+                <span class="page-header-tag">إداري</span>
+            </header>
+            <div class="profile-card">
+                <div class="profile-section-title"><i class="fas fa-id-badge"></i><span>بيانات الحساب الإداري</span></div>
+                <div class="officer-session-info">
+                    <div class="session-row"><span class="session-label">الاسم الرباعي:</span><span class="session-val" id="sessionAdminName">—</span></div>
+                    <div class="session-row"><span class="session-label">رقم الحساب:</span><span class="session-val ltr-val" id="sessionAdminId">—</span></div>
+                    <div class="session-row"><span class="session-label">الإدارة المختصة:</span><span class="session-val" id="sessionAdminDept">—</span></div>
+                </div>
+                <button type="button" class="logout-profile-btn" onclick="logoutOfficer()"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+            </div>
+            <div class="profile-card">
+                <div class="profile-section-title"><i class="fas fa-palette"></i><span>مظهر التطبيق (الثيمات)</span></div>
+                <div class="theme-grid">
+                    <button type="button" class="theme-option active" data-theme-value="default" onclick="setTheme('default')"><div class="theme-info"><span class="theme-name">الافتراضي</span></div><div class="theme-swatches"><span style="background:#262626;"></span><span style="background:#18ffff;"></span><i class="fas fa-check-circle theme-check"></i></div></button>
+                    <button type="button" class="theme-option" data-theme-value="ocean" onclick="setTheme('ocean')"><div class="theme-info"><span class="theme-name">المحيط</span></div><div class="theme-swatches"><span style="background:#12262e;"></span><span style="background:#76ffff;"></span><i class="fas fa-check-circle theme-check"></i></div></button>
+                    <button type="button" class="theme-option" data-theme-value="midnight" onclick="setTheme('midnight')"><div class="theme-info"><span class="theme-name">الليلي الملكي</span></div><div class="theme-swatches"><span style="background:#0f172a;"></span><span style="background:#38bdf8;"></span><i class="fas fa-check-circle theme-check"></i></div></button>
+                    <button type="button" class="theme-option" data-theme-value="emerald" onclick="setTheme('emerald')"><div class="theme-info"><span class="theme-name">الزمردي</span></div><div class="theme-swatches"><span style="background:#0c1a14;"></span><span style="background:#34d399;"></span><i class="fas fa-check-circle theme-check"></i></div></button>
+                    <button type="button" class="theme-option" data-theme-value="amber" onclick="setTheme('amber')"><div class="theme-info"><span class="theme-name">الكهرمان</span></div><div class="theme-swatches"><span style="background:#181411;"></span><span style="background:#fbbf24;"></span><i class="fas fa-check-circle theme-check"></i></div></button>
+                    <button type="button" class="theme-option" data-theme-value="light" onclick="setTheme('light')"><div class="theme-info"><span class="theme-name">النهاري الفاتح</span></div><div class="theme-swatches"><span style="background:#f1f5f9;"></span><span style="background:#0284c7;"></span><i class="fas fa-check-circle theme-check"></i></div></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- أشرطة التنقل حسب الدور -->
+    <footer id="bottomNavField" class="bottom-nav nav-hidden">
+        <nav class="nav-dock">
+            <button type="button" class="nav-item" data-page="dashboard"><i class="fas fa-th-large"></i><span>التحكم</span></button>
+            <button type="button" class="nav-item" data-page="server"><i class="fas fa-server"></i><span>السيرفر</span></button>
+            <div class="nav-fab-wrapper"><button type="button" class="nav-item nav-fab active" data-page="add" onclick="resetForm()"><i class="fas fa-plus"></i></button></div>
+            <button type="button" class="nav-item" data-page="reports"><i class="fas fa-chart-bar"></i><span>الكشف</span></button>
+            <button type="button" class="nav-item" data-page="profile"><i class="fas fa-user"></i><span>الملف</span></button>
+        </nav>
+    </footer>
+
+    <!-- شريط التنقل السفلي للضابط مع زر مستقل لصفحة جدول الأفراد -->
+    <footer id="bottomNavOfficer" class="bottom-nav nav-hidden">
+        <nav class="nav-dock">
+            <button type="button" class="nav-item active" data-page="officer-subordinates">
+                <i class="fas fa-user-plus"></i>
+                <span>الإدارة</span>
+            </button>
+            <button type="button" class="nav-item" data-page="officer-table">
+                <i class="fas fa-table"></i>
+                <span>الجدول</span>
+            </button>
+            <button type="button" class="nav-item" data-page="dashboard">
+                <i class="fas fa-broadcast-tower"></i>
+                <span>الأوامر</span>
+            </button>
+            <button type="button" class="nav-item" data-page="server">
+                <i class="fas fa-server"></i>
+                <span>السجل</span>
+            </button>
+            <button type="button" class="nav-item" data-page="profile">
+                <i class="fas fa-user-tie"></i>
+                <span>الضابط</span>
+            </button>
+        </nav>
+    </footer>
+
+    <footer id="bottomNavAdmin" class="bottom-nav nav-hidden">
+        <nav class="nav-dock">
+            <button type="button" class="nav-item active" data-page="admin-inbox"><i class="fas fa-bullhorn"></i><span>البلاغات</span></button>
+            <button type="button" class="nav-item" data-page="admin-monitor"><i class="fas fa-radar"></i><span>المراقبة</span></button>
+            <button type="button" class="nav-item" data-page="admin-accounts"><i class="fas fa-user-plus"></i><span>الحسابات</span></button>
+            <button type="button" class="nav-item" data-page="admin-dispatch"><i class="fas fa-broadcast-tower"></i><span>الأوامر</span></button>
+            <button type="button" class="nav-item" data-page="admin-profile"><i class="fas fa-user-shield"></i><span>الإدارة</span></button>
+        </nav>
+    </footer>
+
+    <div id="sectorSelectModal" class="confirm-modal-overlay hidden">
+        <div class="confirm-modal-card" style="width: 340px;">
+            <div class="confirm-modal-icon" style="color: var(--accent);"><i class="fas fa-map-marked-alt"></i></div>
+            <div class="confirm-modal-title">تحديد القطاعات المستهدفة</div>
+            <div id="sectorModalSubtitle" class="confirm-modal-message" style="margin-bottom: 12px;">اختر القطاعات التي سيصل إليها تعميم البلاغ</div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px; gap:6px;">
+                <button type="button" class="confirm-btn no-btn" style="padding:6px; font-size:11px;" onclick="toggleAllSectors(true)">تحديد الكل</button>
+                <button type="button" class="confirm-btn no-btn" style="padding:6px; font-size:11px;" onclick="toggleAllSectors(false)">إلغاء الكل</button>
+            </div>
+            <div id="sectorCheckboxesGrid" style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-bottom:14px; text-align:right;"></div>
+            <div class="confirm-modal-actions">
+                <button type="button" class="confirm-btn yes-btn" style="background:var(--accent); color:var(--save-text);" onclick="confirmSectorBroadcast()">موافقة وتعميم</button>
+                <button type="button" class="confirm-btn no-btn" onclick="closeSectorModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="deleteConfirmModal" class="confirm-modal-overlay hidden">
+        <div class="confirm-modal-card">
+            <div class="confirm-modal-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="confirm-modal-title">تأكيد الحذف</div>
+            <div id="confirmModalText" class="confirm-modal-message">هل تريد حذف المخالفة رقم ...؟</div>
+            <div class="confirm-modal-actions">
+                <button type="button" id="confirmYesBtn" class="confirm-btn yes-btn">نعم</button>
+                <button type="button" id="confirmNoBtn" class="confirm-btn no-btn">لا</button>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
